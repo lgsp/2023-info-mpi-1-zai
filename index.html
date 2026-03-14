@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correction - Informatique MPI 2023</title>
+    
+    <!-- Intégration de MathJax pour le rendu LaTeX -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --primary-color: #0056b3;
+            --secondary-color: #e9ecef;
+            --accent-color: #d1ecf1;
+            --code-bg: #282c34;
+            --code-text: #abb2bf;
+            --success-color: #28a745;
+            --font-mono: 'Courier New', Courier, monospace;
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            line-height: 1.7;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background-color: #fff;
+            border-right: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .sidebar-header h2 { margin: 0; font-size: 1.1rem; }
+        .sidebar-header p { margin: 5px 0 0; font-size: 0.85rem; opacity: 0.9; }
+
+        .nav-list { list-style: none; padding: 0; margin: 0; }
+        .nav-item { border-bottom: 1px solid #f1f1f1; }
+        
+        .nav-link {
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 0.95rem;
+            transition: background-color 0.2s;
+        }
+
+        .nav-link:hover { background-color: var(--secondary-color); }
+        .nav-link.active {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            font-weight: bold;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        /* Main Content Area */
+        .main-wrapper {
+            margin-left: 280px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 10px 30px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .top-bar h1 { font-size: 1.2rem; margin: 0; color: var(--text-color); }
+
+        .content-container {
+            flex: 1;
+            padding: 40px 60px;
+            overflow-y: auto;
+        }
+
+        /* Content Styling */
+        .section {
+            margin-bottom: 60px;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #fdfdff;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+        }
+
+        .question-title {
+            font-weight: bold;
+            color: #343a40;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .question-title::before {
+            content: 'Q';
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            width: 24px;
+            height: 24px;
+            text-align: center;
+            line-height: 24px;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-size: 0.9rem;
+        }
+
+        .answer-text { font-size: 0.95rem; }
+
+        /* Code Blocks */
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        code { font-family: var(--font-mono); }
+
+        .keyword { color: #c678dd; }
+        .type { color: #e5c07b; }
+        .function { color: #61afef; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+        .number { color: #d19a66; }
+
+        /* Specific styling for math/justifications */
+        .justification {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px 15px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .complexity {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 10px 15px;
+            margin: 10px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main-wrapper { margin-left: 0; }
+            .content-container { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>Concours Mines-Télécom</h2>
+            <p>Correction Info MPI 2023</p>
+        </div>
+        <ul class="nav-list">
+            <li class="nav-item"><a href="#section1" class="nav-link">1. Représentation Binaire Gauche</a></li>
+            <li class="nav-item"><a href="#section11" class="nav-link" style="padding-left: 30px;">1.1 Mise en place</a></li>
+            <li class="nav-item"><a href="#section12" class="nav-link" style="padding-left: 30px;">1.2 Incrémentation</a></li>
+            <li class="nav-item"><a href="#section2" class="nav-link">2. Arbres Binaires Parfaits</a></li>
+            <li class="nav-item"><a href="#section21" class="nav-link" style="padding-left: 30px;">2.1 Opérations de base</a></li>
+            <li class="nav-item"><a href="#section22" class="nav-link" style="padding-left: 30px;">2.2 Arbres parfaits</a></li>
+            <li class="nav-item"><a href="#section23" class="nav-link" style="padding-left: 30px;">2.3 Accès direct</a></li>
+            <li class="nav-item"><a href="#section3" class="nav-link">3. Listes Gauches</a></li>
+            <li class="nav-item"><a href="#section31" class="nav-link" style="padding-left: 30px;">3.1 Opérations simples</a></li>
+            <li class="nav-item"><a href="#section32" class="nav-link" style="padding-left: 30px;">3.2 Ajout/Suppression</a></li>
+            <li class="nav-item"><a href="#section33" class="nav-link" style="padding-left: 30px;">3.3 Concurrence</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <header class="top-bar">
+            <h1>Épreuve d'Informatique I - MPI 2023</h1>
+            <span>Correction Détaillée</span>
+        </header>
+
+        <main class="content-container">
+            
+            <!-- SECTION 1 -->
+            <section id="section1" class="section">
+                <h2 class="section-title">Partie 1. Représentation binaire gauche des entiers naturels</h2>
+                
+                <div id="section11">
+                    <h3>1.1 Mise en place</h3>
+
+                    <div class="question-block" id="q1">
+                        <div class="question-title">Question 1</div>
+                        <div class="answer-text">
+                            <p><strong>Représentation gauche $10\dots0$ (c chiffres nuls) :</strong><br>
+                            Par définition, $m = \sum_{n=0}^{N-1} g_n(2^{n+1}-1)$. Ici, le chiffre de poids fort est $g_c = 1$ (le '1' est à la position $c$, suivi de zéros).<br>
+                            L'entier vaut :
+                            $$m = 1 \times (2^{c+1}-1) = 2^{c+1}-1$$                             </p>
+                            
+                            <div class="justification">
+                            <strong>Justification :</strong> La représentation standard de $2^{c+1}-1$ est une suite de $c+1$ chiffres '1'. Par exemple, pour $c=2$, l'écriture gauche est $100$, la valeur est $2^3-1=7$, et l'écriture standard est $111$.
+                            </div>
+
+                            <p><strong>Représentation gauche $20\dots0$ (c chiffres nuls) :</strong><br>
+                            Le chiffre '2' est à l'indice $c$. La valeur est :
+                            $$m = 2 \times (2^{c+1}-1) = 2^{c+2}-2$$                             La représentation standard de $2^{c+2}-2$ est une suite de $c+1$ chiffres '1' suivie d'un '0' : $11\dots10$.</p>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q2">
+                        <div class="question-title">Question 2</div>
+                        <div class="answer-text">
+                            <p>Pour maximiser l'entier sur $N$ chiffres, on utilise le poids le plus fort. Comme le chiffre '2' est autorisé une seule fois, on le place à l'indice le plus élevé $N-1$.</p>
+                            <p>Le plus grand entier est donc :
+                            $$M_N = 2(2^N-1) = 2^{N+1}-2$$                             Sa représentation gauche est : $g_{N-1}=2$ et tous les autres $g_n=0$. Cela s'écrit $20\dots0$ (un '2' suivi de $N-1$ zéros).</p>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q3">
+                        <div class="question-title">Question 3</div>
+                        <div class="answer-text">
+                            <p>Soient $g$ et $h$ deux représentations du même entier $m$. Notons $p_g$ et $p_h$ les positions de leur chiffre de plus fort poids.</p>
+                            <p>Supposons par l'absurde $p_g > p_h$. La valeur minimale de $g$ est $w_{p_g} = 2^{p_g+1}-1$ (si $g_{p_g}=1$).<br>
+                            La valeur maximale de $h$ est obtenue avec un '2' en $p_h$ :
+                            $$Max(h) = 2 w_{p_h} = 2(2^{p_h+1}-1) = 2^{p_h+2}-2$$                             Or, $p_g \ge p_h+1$, donc $p_g+1 \ge p_h+2$. Alors :
+                            $$w_{p_g} = 2^{p_g+1}-1 \ge 2^{p_h+2}-1 > 2^{p_h+2}-2 = Max(h)$$                             La valeur minimale de $g$ dépasserait la valeur maximale de $h$, ce qui est impossible puisque ces représentations désignent le même entier. Donc $p_g = p_h$.</p>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q4">
+                        <div class="question-title">Question 4</div>
+                        <div class="answer-text">
+                            <p>La question 3 prouve l'unicité de la position du chiffre de plus fort poids. L'unicité de la représentation s'en déduit par récurrence (ou algorithme glouton) : une fois le poids fort fixé, on soustrait sa contribution à $m$ et on applique le même raisonnement sur le reste, garantissant ainsi l'unicité pour tout $m \in [0, M_N]$.</p>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q5">
+                        <div class="question-title">Question 5</div>
+                        <div class="answer-text">
+                            <p>Invariants pour une variable <code>rg g</code> :</p>
+                            <ul>
+                                <li>$g.position \in [-1, N-1]$.</li>
+                                <li>Si $g.position = p \ge 0$, alors $g.chiffres[p]$ est vrai (le bit est à 1).</li>
+                                <li>Si $g.position = p \ge 0$, alors $\forall k < p, g.chiffres[k]$ est faux (bits à 0 avant le '2').</li>
+                                <li>Le tableau <code>chiffres</code> indique la présence d'un chiffre non-nul (1 ou 2).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q6">
+                        <div class="question-title">Question 6</div>
+                        <div class="answer-text">
+                            <pre><code><span class="type">int</span> <span class="function">rg_to_int</span>(<span class="type">rg</span> g) {
+    <span class="type">int</span> val = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="type">int</span> n = <span class="number">0</span>; n < N; n++) {
+        <span class="keyword">if</span> (g.chiffres[n]) {
+            <span class="type">int</span> poids = (<span class="number">1</span> << (n + <span class="number">1</span>)) - <span class="number">1</span>; <span class="comment">// 2^(n+1) - 1</span>
+            val += poids;
+            <span class="keyword">if</span> (n == g.position) {
+                val += poids; <span class="comment">// Ajout supplémentaire pour le chiffre 2</span>
+            }
+        }
+    }
+    <span class="keyword">return</span> val;
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section12">
+                    <h3>1.2 Incrémentation et décrémentation</h3>
+                    
+                    <div class="question-block" id="q7">
+                        <div class="question-title">Question 7</div>
+                        <div class="answer-text">
+                            <p>L'algorithme ajoute 1 à l'entier $m$.</p>
+                            <p><strong>Cas 1 (pas de '2') :</strong> On change $g_0$. Si $0 \to 1$, on ajoute $w_0=1$. Si $1 \to 2$, on ajoute $w_0=1$. L'invariant est respecté.</p>
+                            <p><strong>Cas 2 ('2' en $p$) :</strong> On remplace $g_p=2$ par $0$ et on incrémente $g_{p+1}$. La variation de valeur est :
+                            $$\Delta = -2w_p + w_{p+1}$$                             Or $w_{p+1} = 2^{p+2}-1 = 2(2^{p+1}-1) + 1 = 2w_p + 1$.
+                            Donc $\Delta = -2w_p + (2w_p + 1) = 1$.
+                            L'invariant est respecté car le '2' disparaît de $p$, et les bits avant $p+1$ sont nuls.</p>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q8">
+                        <div class="question-title">Question 8</div>
+                        <div class="answer-text">
+                            <pre><code><span class="type">bool</span> <span class="function">rg_incr</span>(<span class="type">rg</span> *s) {
+    <span class="keyword">if</span> (s->position != <span class="number">-1</span>) {
+        <span class="comment">// Cas où un '2' est présent</span>
+        <span class="type">int</span> p = s->position;
+        s->chiffres[p] = <span class="keyword">false</span>; <span class="comment">// g_p passe à 0</span>
+        s->position = <span class="number">-1</span>;       <span class="comment">// Plus de '2' pour l'instant</span>
+        
+        <span class="keyword">if</span> (p + <span class="number">1</span> >= N) <span class="keyword">return</span> <span class="keyword">false</span>; <span class="comment">// Dépassement de capacité</span>
+        
+        <span class="comment">// Incrémenter g_{p+1}</span>
+        <span class="keyword">if</span> (s->chiffres[p+<span class="number">1</span>]) {
+            <span class="comment">// g_{p+1} était 1, passe à 2</span>
+            s->position = p + <span class="number">1</span>;
+        } <span class="keyword">else</span> {
+            <span class="comment">// g_{p+1} était 0, passe à 1</span>
+            s->chiffres[p+<span class="number">1</span>] = <span class="keyword">true</span>;
+        }
+    } <span class="keyword">else</span> {
+        <span class="comment">// Pas de '2', on modifie l'indice 0</span>
+        <span class="keyword">if</span> (s->chiffres[<span class="number">0</span>]) {
+            <span class="comment">// g_0 était 1, passe à 2</span>
+            s->position = <span class="number">0</span>;
+        } <span class="keyword">else</span> {
+            <span class="comment">// g_0 était 0, passe à 1</span>
+            s->chiffres[<span class="number">0</span>] = <span class="keyword">true</span>;
+        }
+    }
+    <span class="keyword">return</span> <span class="keyword">true</span>;
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q9">
+                        <div class="question-title">Question 9</div>
+                        <div class="answer-text">
+                            <div class="complexity">
+                            La complexité de <code>rg_incr</code> est en <strong>$O(1)$</strong> (temps constant).
+                            </div>
+                            <p>L'opération ne touche que l'index $p$ et $p+1$, indépendamment de $N$. En représentation standard binaire, l'incrémentation a une complexité $O(N)$ dans le pire cas (propagation de retenue sur tous les bits, ex: $111...1 + 1$).</p>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q10">
+                        <div class="question-title">Question 10</div>
+                        <div class="answer-text">
+                            <p>La décrémentation suit la logique inverse : si $g_0$ est non nul, on le décrémente. Sinon, on cherche le premier poids non nul $g_p$, on le décrémente, et on met un '2' en $p-1$.</p>
+                            <pre><code><span class="type">bool</span> <span class="function">rg_decr</span>(<span class="type">rg</span> *s) {
+    <span class="keyword">if</span> (s->position == <span class="number">0</span>) {
+        <span class="comment">// g_0 est 2, passe à 1</span>
+        s->position = <span class="number">-1</span>;
+        <span class="keyword">return</span> <span class="keyword">true</span>;
+    }
+    
+    <span class="keyword">if</span> (s->chiffres[<span class="number">0</span>]) {
+        <span class="comment">// g_0 est 1, passe à 0</span>
+        s->chiffres[<span class="number">0</span>] = <span class="keyword">false</span>;
+        <span class="keyword">return</span> <span class="keyword">true</span>;
+    }
+
+    <span class="comment">// g_0 est 0, il faut "emprunter"</span>
+    <span class="comment">// On cherche le premier poids fort non nul</span>
+    <span class="type">int</span> p = <span class="number">1</span>;
+    <span class="keyword">while</span> (p < N && !s->chiffres[p]) {
+        p++;
+    }
+    
+    <span class="keyword">if</span> (p == N) <span class="keyword">return</span> <span class="keyword">false</span>; <span class="comment">// L'entier était 0</span>
+
+    <span class="comment">// Décrémenter g_p</span>
+    <span class="keyword">if</span> (p == s->position) {
+        <span class="comment">// g_p était 2, passe à 1</span>
+        s->position = <span class="number">-1</span>;
+    } <span class="keyword">else</span> {
+        <span class="comment">// g_p était 1, passe à 0</span>
+        s->chiffres[p] = <span class="keyword">false</span>;
+    }
+
+    <span class="comment">// Placer un '2' en p-1</span>
+    s->chiffres[p<span class="number">-1</span>] = <span class="keyword">true</span>;
+    s->position = p<span class="number">-1</span>;
+    
+    <span class="keyword">return</span> <span class="keyword">true</span>;
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2 -->
+            <section id="section2" class="section">
+                <h2 class="section-title">Partie 2. Arbres binaires parfaits</h2>
+                
+                <div id="section21">
+                    <h3>2.1 Opérations sur les arbres binaires</h3>
+                    <div class="question-block" id="q11">
+                        <div class="question-title">Question 11</div>
+                        <div class="answer-text">
+                            <pre><code><span class="type">int</span> <span class="function">hauteur</span>(<span class="type">arb</span> a) {
+    <span class="keyword">if</span> (a == NULL) <span class="keyword">return</span> <span class="number">-1</span>;
+    <span class="type">int</span> hg = hauteur(a->fils_g);
+    <span class="type">int</span> hd = hauteur(a->fils_d);
+    <span class="keyword">return</span> <span class="number">1</span> + (hg > hd ? hg : hd);
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q12">
+                        <div class="question-title">Question 12</div>
+                        <div class="answer-text">
+                            <pre><code><span class="type">arb</span> <span class="function">noeud</span>(<span class="type">int</span> v, <span class="type">arb</span> ag, <span class="type">arb</span> ad) {
+    <span class="type">arb</span> a = (<span class="type">arb</span>)malloc(<span class="keyword">sizeof</span>(<span class="keyword">struct</span> Noeud));
+    assert(a != NULL);
+    a->valeur = v;
+    a->fils_g = ag;
+    a->fils_d = ad;
+    <span class="keyword">return</span> a;
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section22">
+                    <h3>2.2 Arbres parfaits</h3>
+                    <div class="question-block" id="q13">
+                        <div class="question-title">Question 13</div>
+                        <div class="answer-text">
+                            <p>Soit $N_n$ le nombre de nœuds d'un arbre parfait de hauteur $n$.</p>
+                            <p>Un arbre de hauteur $n$ a une racine et deux sous-arbres parfaits de hauteur $n-1$.</p>
+                            <p>Relation de récurrence : $N_n = 1 + 2 N_{n-1}$.</p>
+                            <p>En initialisant à $N_{-1} = 0$ :</p>
+                            $$N_n = 1 + 2(2^n - 1) = 1 + 2^{n+1} - 2 = 2^{n+1} - 1$$                         </div>
+                    </div>
+
+                    <div class="question-block" id="q14">
+                        <div class="question-title">Question 14</div>
+                        <div class="answer-text">
+                            <pre><code><span class="type">bool</span> <span class="function">est_parfait</span>(<span class="type">arb</span> a, <span class="type">int</span> n) {
+    <span class="keyword">if</span> (n == <span class="number">-1</span>) <span class="keyword">return</span> (a == NULL);
+    <span class="keyword">if</span> (a == NULL) <span class="keyword">return</span> <span class="keyword">false</span>;
+    <span class="keyword">return</span> est_parfait(a->fils_g, n<span class="number">-1</span>) && est_parfait(a->fils_d, n<span class="number">-1</span>);
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q15">
+                        <div class="question-title">Question 15</div>
+                        <div class="answer-text">
+                            <div class="complexity">
+                            On visite chaque nœud une fois. Complexité en <strong>$O(2^{n+1})$</strong>.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section23">
+                    <h3>2.3 Opérations sur les arbres parfaits</h3>
+                    <div class="question-block" id="q16">
+                        <div class="question-title">Question 16</div>
+                        <div class="answer-text">
+                            <p>Le sous-arbre gauche a pour taille $2^n-1$. Si $k \le 2^n-1$, on descend à gauche. Sinon à droite.</p>
+                            <pre><code><span class="type">arb</span> <span class="function">arb_trouve</span>(<span class="type">arb</span> a, <span class="type">int</span> n, <span class="type">int</span> k) {
+    <span class="keyword">if</span> (k == <span class="number">0</span>) <span class="keyword">return</span> a;
+    
+    <span class="type">int</span> taille_g = (<span class="number">1</span> << n) - <span class="number">1</span>; <span class="comment">// 2^n - 1</span>
+    
+    <span class="keyword">if</span> (k <= taille_g) {
+        <span class="keyword">return</span> arb_trouve(a->fils_g, n<span class="number">-1</span>, k<span class="number">-1</span>);
+    } <span class="keyword">else</span> {
+        <span class="keyword">return</span> arb_trouve(a->fils_d, n<span class="number">-1</span>, k - <span class="number">1</span> - taille_g);
+    }
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q17">
+                        <div class="question-title">Question 17</div>
+                        <div class="answer-text">
+                            <p>Il y a $2^p$ nœuds à profondeur $p$. Le nombre total de nœuds est $N_{tot} = 2^{n+1}-1$.</p>
+                            $$E(P) = \frac{1}{N_{tot}} \sum_{p=0}^n p \times 2^p$$                             En utilisant la formule de sommation donnée dans l'énoncé :
+                            $$E(P) \approx n - 1$$                         </div>
+                    </div>
+
+                    <div class="question-block" id="q18">
+                        <div class="question-title">Question 18</div>
+                        <div class="answer-text">
+                            <div class="complexity">
+                            La complexité moyenne est <strong>$O(n)$</strong> (proportionnelle à la profondeur moyenne).
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q19">
+                        <div class="question-title">Question 19</div>
+                        <div class="answer-text">
+                            <pre><code><span class="type">int</span> <span class="function">arb_acces</span>(<span class="type">arb</span> a, <span class="type">int</span> n, <span class="type">int</span> k) {
+    <span class="keyword">return</span> arb_trouve(a, n, k)->valeur;
+}
+
+<span class="type">void</span> <span class="function">arb_modif</span>(<span class="type">arb</span> a, <span class="type">int</span> n, <span class="type">int</span> k, <span class="type">int</span> v) {
+    arb_trouve(a, n, k)->valeur = v;
+}</code></pre>
+                            <p>La structure est à accès direct car $n \approx \log_2(\text{taille})$, donc accès en $O(\log t)$.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3 -->
+            <section id="section3" class="section">
+                <h2 class="section-title">Partie 3. Listes gauches</h2>
+
+                <div id="section31">
+                    <h3>3.1 Opérations simples</h3>
+                    <div class="question-block" id="q20">
+                        <div class="question-title">Question 20</div>
+                        <div class="answer-text">
+                            <pre><code><span class="type">lg</span> <span class="function">lg_init</span>(<span class="type">int</span> N) {
+    <span class="type">lg</span> l;
+    l.hauteur_e = <span class="number">-1</span>;
+    l.extra = NULL;
+    l.nb_arbres = N;
+    l.arbres = (<span class="type">arb</span>*)malloc(N * <span class="keyword">sizeof</span>(<span class="type">arb</span>));
+    assert(l.arbres != NULL);
+    <span class="keyword">for</span>(<span class="type">int</span> i=<span class="number">0</span>; i<N; i++) l.arbres[i] = NULL;
+    <span class="keyword">return</span> l;
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q21">
+                        <div class="question-title">Question 21</div>
+                        <div class="answer-text">
+                            <pre><code><span class="type">int</span> <span class="function">lg_card</span>(<span class="type">lg</span> l) {
+    <span class="type">int</span> card = <span class="number">0</span>;
+    <span class="keyword">for</span>(<span class="type">int</span> n=<span class="number">0</span>; n<l.nb_arbres; n++) {
+        <span class="keyword">if</span>(l.arbres[n] != NULL) {
+            card += (<span class="number">1</span> << (n<span class="number">+1</span>)) - <span class="number">1</span>;
+        }
+    }
+    <span class="keyword">if</span> (l.hauteur_e != <span class="number">-1</span>) {
+        card += (<span class="number">1</span> << (l.hauteur_e<span class="number">+1</span>)) - <span class="number">1</span>;
+    }
+    <span class="keyword">return</span> card;
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q22">
+                        <div class="question-title">Question 22</div>
+                        <div class="answer-text">
+                            <pre><code><span class="type">arb</span> <span class="function">lg_trouve</span>(<span class="type">lg</span> l, <span class="type">int</span> k) {
+    <span class="comment"> 1. Chercher dans extra </span>
+    <span class="keyword">if</span> (l.hauteur_e != <span class="number">-1</span>) {
+        <span class="type">int</span> taille = (<span class="number">1</span> << (l.hauteur_e<span class="number">+1</span>)) - <span class="number">1</span>;
+        <span class="keyword">if</span> (k < taille) <span class="keyword">return</span> arb_trouve(l.extra, l.hauteur_e, k);
+        k -= taille;
+    }
+    
+    <span class="comment"> 2. Chercher dans les arbres standards </span>
+    <span class="keyword">for</span>(<span class="type">int</span> n=<span class="number">0</span>; n<l.nb_arbres; n++) {
+        <span class="keyword">if</span> (l.arbres[n] != NULL) {
+            <span class="type">int</span> taille = (<span class="number">1</span> << (n<span class="number">+1</span>)) - <span class="number">1</span>;
+            <span class="keyword">if</span> (k < taille) <span class="keyword">return</span> arb_trouve(l.arbres[n], n, k);
+            k -= taille;
+        }
+    }
+    <span class="keyword">return</span> NULL;
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q23">
+                        <div class="question-title">Question 23</div>
+                        <div class="answer-text">
+                            <p>On parcourt au plus $N$ arbres, et la recherche dans l'arbre est en $O(n) \le O(N)$.</p>
+                            <div class="complexity">Complexité : <strong>$O(N)$</strong>. En fonction de la capacité $M_N \approx 2^N$, cela fait $O(\log M_N)$.</div>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q24">
+                        <div class="question-title">Question 24</div>
+                        <div class="answer-text">
+                            <pre><code><span class="type">int</span> <span class="function">lg_acces</span>(<span class="type">lg</span> l, <span class="type">int</span> k) {
+    <span class="keyword">return</span> lg_trouve(l, k)->valeur;
+}
+
+<span class="type">void</span> <span class="function">lg_modif</span>(<span class="type">lg</span> l, <span class="type">int</span> k, <span class="type">int</span> v) {
+    lg_trouve(l, k)->valeur = v;
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section32">
+                    <h3>3.2 Ajout et suppression</h3>
+                    <div class="question-block" id="q25">
+                        <div class="question-title">Question 25</div>
+                        <div class="answer-text">
+                            <p>L'ajout correspond à l'incrémentation du cardinal.</p>
+                            <ul>
+                                <li>Si la liste est vide ou si le poids faible correspond à un arbre absent, on crée une feuille (hauteur 0).</li>
+                                <li>Si un arbre exceptionnel $e$ existe déjà (représentant un '2' virtuel au poids $p$), l'ajout provoque une fusion : on combine $e$, l'arbre $a_p$ et la nouvelle valeur pour créer un arbre de hauteur $p+1$. Ce nouvel arbre doit être inséré à la position $p+1$.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q26">
+                        <div class="question-title">Question 26</div>
+                        <div class="answer-text">
+                            <div class="complexity">Complexité pire cas : <strong>$O(N)$</strong>.</div>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q27">
+                        <div class="question-title">Question 27</div>
+                        <div class="answer-text">
+                            <p>La suppression correspond à la décrémentation. On identifie l'arbre de tête (soit $e$, soit le plus petit $a_n$ non vide). On retire sa racine, et on décompose le reste en deux sous-arbres qui deviennent les nouveaux éléments de la liste (un devenant potentiellement le nouvel $e$, l'autre remplissant un trou).</p>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q28">
+                        <div class="question-title">Question 28</div>
+                        <div class="answer-text">
+                            <div class="complexity">Complexité pire cas : <strong>$O(N)$</strong> (recherche du premier arbre non vide).</div>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q29">
+                        <div class="question-title">Question 29</div>
+                        <div class="answer-text">
+                            <p>Oui, en ajoutant un champ `int min_index;` dans la structure pour mémoriser l'indice du plus petit arbre présent. La suppression deviendrait $O(1)$ (amorti) car on éviterait la recherche linéaire.</p>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q30">
+                        <div class="question-title">Question 30</div>
+                        <div class="answer-text">
+                            <p>Modifier $N$ (taille du tableau) nécessite un `realloc`, coûtant $O(N)$. Si on utilisait une liste chaînée d'arbres au lieu d'un tableau, l'ajout de capacité se ferait en $O(1)$, au prix d'un accès séquentiel aux arbres.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section33">
+                    <h3>3.3 Utilisation concurrente</h3>
+                    <div class="question-block" id="q31">
+                        <div class="question-title">Question 31</div>
+                        <div class="answer-text">
+                            <p>Une <strong>race condition</strong> (course critique) se produit si deux fils exécutent `lg_empile` simultanément. Par exemple, ils peuvent lire le même état de la liste (ex: position du '2'), modifier tous deux la mémoire, et écraser les modifications de l'autre, violant l'invariant d'unicité du '2' ou causant des pertes de données.</p>
+                        </div>
+                    </div>
+
+                    <div class="question-block" id="q32">
+                        <div class="question-title">Question 32</div>
+                        <div class="answer-text">
+                            <pre><code><span class="comment">// Variables globales</span>
+pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
+sem_t empty; <span class="comment">// Compte les places libres (init à M_N)</span>
+sem_t full;  <span class="comment">// Compte les éléments présents (init à 0)</span>
+
+<span class="comment">// Producteur</span>
+<span class="keyword">void</span> <span class="function">prod</span>(<span class="type">int</span> v) {
+    sem_wait(&empty);
+    pthread_mutex_lock(&m);
+    lg_empile(v, &liste);
+    pthread_mutex_unlock(&m);
+    sem_post(&full);
+}
+
+<span class="comment">// Consommateur</span>
+<span class="type">int</span> <span class="function">cons</span>() {
+    <span class="type">int</span> v;
+    sem_wait(&full);
+    pthread_mutex_lock(&m);
+    lg_depile(&v, &liste);
+    pthread_mutex_unlock(&m);
+    sem_post(&empty);
+    <span class="keyword">return</span> v;
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const sections = document.querySelectorAll('.section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = "";
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
